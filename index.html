@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="icon" href="resources/favicon.ico" type="image/x-icon" sizes="96x96" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <title>Simple Coffee Listing | devChallenges.io</title>
+
+    <style>
+      *, *::before, *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background-color: #111315;
+        min-height: 100vh;
+      }
+
+      /* ── Hero image ─────────────────────────────────────────── */
+      .hero-img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        object-position: center 30%;
+        display: block;
+      }
+
+      /* ── Page wrapper ───────────────────────────────────────── */
+      .page-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 16px 80px;
+        /* pull the card up so it overlaps the hero image */
+        margin-top: -120px;
+      }
+
+      /* ── Main card ──────────────────────────────────────────── */
+      .card {
+        background-color: #1E1E1E;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 1000px;
+        padding: 60px 60px 80px;
+        position: relative;
+      }
+
+      /* ── Header ─────────────────────────────────────────────── */
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ── Decorative vector — sits behind heading text ────────── */
+      .header::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(0%, -70%);
+        width: 280px;
+        height: 280px;
+        background-image: url('resources/vector.svg');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        opacity: 1;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: #FFFFFF;
+        margin-bottom: 16px;
+        letter-spacing: -0.02em;
+      }
+
+      .header p {
+        font-size: 1rem;
+        color: #6F757C;
+        max-width: 480px;
+        margin: 0 auto 32px;
+        line-height: 1.6;
+      }
+
+      /* ── Filter tabs ────────────────────────────────────────── */
+      .filter-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .filter-btn {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        padding: 10px 22px;
+        border-radius: 100px;
+        border: none;
+        cursor: pointer;
+        background: transparent;
+        color: #FFFFFF;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .filter-btn.active {
+        background-color: #2C2C2C;
+        color: #FFFFFF;
+      }
+
+      .filter-btn:hover:not(.active) {
+        color: #DDDDDD;
+      }
+
+      /* ── Products grid ──────────────────────────────────────── */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px 28px;
+      }
+
+      /* ── Product card ───────────────────────────────────────── */
+      .product-card {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .product-card.hidden {
+        display: none;
+      }
+
+      /* image wrapper */
+      .product-img-wrap {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+
+      .product-img-wrap img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Popular badge */
+      .badge-popular {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background-color: #F6C768;
+        color: #111315;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 100px;
+      }
+
+      /* ── Product info ───────────────────────────────────────── */
+      .product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .product-name-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .product-name {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #FFFFFF;
+      }
+
+      .product-price {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #EDEDED;
+        background-color: #3D6443;
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* ── Rating row ─────────────────────────────────────────── */
+      .product-rating-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .rating-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .star-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .rating-score {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #FFFFFF;
+      }
+
+      .rating-votes {
+        font-size: 0.9375rem;
+        color: #6F757C;
+      }
+
+      .sold-out {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: #ED735D;
+      }
+
+      .no-ratings-text {
+        font-size: 0.9375rem;
+        color: #6F757C;
+      }
+
+      /* ── Author footer ──────────────────────────────────────── */
+      .author-info {
+        font-size: 14px;
+        text-align: center;
+        margin-top: 24px;
+        color: #6F757C;
+      }
+
+      .author-info a {
+        color: #6F757C;
+        text-decoration: none;
+      }
+
+      .author-info a:hover {
+        color: #FFFFFF;
+      }
+
+      /* ── Responsive: Tablet (≤1024px) ──────────────────────── */
+      @media (max-width: 1024px) {
+        .hero-img {
+          height: 240px;
+        }
+
+        .page-wrapper {
+          margin-top: -100px;
+        }
+
+        .card {
+          padding: 48px 40px 60px;
+        }
+
+        .products-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px 20px;
+        }
+
+        .product-img-wrap img {
+          height: 185px;
+        }
+      }
+
+      /* ── Responsive: Mobile (≤640px) ────────────────────────── */
+      @media (max-width: 640px) {
+        .hero-img {
+          height: 200px;
+        }
+
+        .page-wrapper {
+          margin-top: -80px;
+          padding: 0 16px 60px;
+          align-items: stretch;
+        }
+
+        .card {
+          border-radius: 16px;
+          padding: 40px 24px 48px;
+        }
+
+        .card::before {
+          right: 0;
+          width: 160px;
+          height: 160px;
+        }
+
+        .header h1 {
+          font-size: 1.75rem;
+          text-align: left;
+        }
+
+        .header p {
+          text-align: left;
+          margin: 0 0 28px;
+        }
+
+        .filter-tabs {
+          justify-content: flex-start;
+        }
+
+        .products-grid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+
+        .product-img-wrap img {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <img
+      src="resources/bg-cafe.jpg"
+      alt=""
+      class="hero-img"
+      aria-hidden="true"
+    />
+
+    <div class="page-wrapper">
+      <main class="card" role="main">
+
+        <!-- Header -->
+        <header class="header">
+          <h1>Our Collection</h1>
+          <p>
+            Introducing our Coffee Collection, a selection of unique coffees
+            from different roast types and origins, expertly roasted in small
+            batches and shipped fresh weekly.
+          </p>
+
+          <!-- Filter tabs -->
+          <div class="filter-tabs" role="tablist" aria-label="Product filter">
+            <button
+              class="filter-btn active"
+              role="tab"
+              aria-selected="true"
+              data-filter="all"
+            >All Products</button>
+            <button
+              class="filter-btn"
+              role="tab"
+              aria-selected="false"
+              data-filter="available"
+            >Available Now</button>
+          </div>
+        </header>
+
+        <!-- Products grid -->
+        <section class="products-grid" id="products-grid" aria-label="Coffee products">
+
+          <!-- 1. Cappuccino -->
+          <article class="product-card" data-available="true">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/cappuccino.jpg"
+                alt="Cappuccino"
+                loading="lazy"
+              />
+              <span class="badge-popular">Popular</span>
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">Cappuccino</span>
+                <span class="product-price">$5.20</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star_fill.svg" alt="Star" class="star-icon" />
+                  <span class="rating-score">4.7</span>
+                  <span class="rating-votes">(65 votes)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. House Coffee -->
+          <article class="product-card" data-available="true">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/house-coffee.jpg"
+                alt="House Coffee"
+                loading="lazy"
+              />
+              <span class="badge-popular">Popular</span>
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">House Coffee</span>
+                <span class="product-price">$3.50</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star_fill.svg" alt="Star" class="star-icon" />
+                  <span class="rating-score">4.85</span>
+                  <span class="rating-votes">(14 votes)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Espresso -->
+          <article class="product-card" data-available="true">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/espresso.jpg"
+                alt="Espresso"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">Espresso</span>
+                <span class="product-price">$2.50</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star_fill.svg" alt="Star" class="star-icon" />
+                  <span class="rating-score">4.9</span>
+                  <span class="rating-votes">(55 votes)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Coffee Latte -->
+          <article class="product-card" data-available="true">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/coffee-latte.jpg"
+                alt="Coffee Latte"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">Coffee Latte</span>
+                <span class="product-price">$4.50</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star_fill.svg" alt="Star" class="star-icon" />
+                  <span class="rating-score">5.0</span>
+                  <span class="rating-votes">(23 votes)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Chocolate Coffee — sold out -->
+          <article class="product-card" data-available="false">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/chocolate-coffee.jpg"
+                alt="Chocolate Coffee"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">Chocolate Coffee</span>
+                <span class="product-price">$4.00</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star_fill.svg" alt="Star" class="star-icon" />
+                  <span class="rating-score">4.65</span>
+                  <span class="rating-votes">(122 votes)</span>
+                </div>
+                <span class="sold-out">Sold out</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Valentine Special — no ratings -->
+          <article class="product-card" data-available="true">
+            <div class="product-img-wrap">
+              <img
+                src="https://csyxkpbavpcrhwqhcpyy.supabase.co/storage/v1/object/public/assets/coffee-challenge/valentine-special.jpg"
+                alt="Valentine Special"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <div class="product-name-row">
+                <span class="product-name">Valentine Special</span>
+                <span class="product-price">$5.50</span>
+              </div>
+              <div class="product-rating-row">
+                <div class="rating-left">
+                  <img src="resources/Star.svg" alt="No rating star" class="star-icon" />
+                  <span class="no-ratings-text">No ratings</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </section>
+      </main>
+
+      <p class="author-info">
+        Coded by <a href="https://devchallenges.io/profile/ba4b3ee7-2642-4d5a-86bb-73c547c802f5">Ayokanmi Adejola</a> | Challenge by
+        <a href="https://www.devchallenges.io?ref=challenge" target="_blank" rel="noopener">devChallenges.io</a>.
+      </p>
+    </div>
+
+    <script>
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const productCards = document.querySelectorAll('.product-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Update active state
+          filterBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          const filter = btn.dataset.filter;
+
+          productCards.forEach(card => {
+            if (filter === 'all') {
+              card.classList.remove('hidden');
+            } else {
+              // available filter: only show cards with data-available="true"
+              const isAvailable = card.dataset.available === 'true';
+              card.classList.toggle('hidden', !isAvailable);
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
